@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FakeOffice Bhiwandi — A Real Office. For a Fake Workday.</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;0,900;1,300;1,700&family=DM+Sans:wght@300;400;500&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0c08;
+    --cream: #f5f0e8;
+    --amber: #e8a020;
+    --green: #3ddc84;
+    --rust: #c94f2a;
+    --muted: #7a7060;
+    --card-bg: #181410;
+    --border: rgba(232,160,32,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--cream);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--amber);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--amber);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.25s ease;
+    opacity: 0.5;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.35;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 48px;
+    background: linear-gradient(to bottom, rgba(14,12,8,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(2px);
+  }
+  .nav-logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    color: var(--cream);
+  }
+  .nav-logo span { color: var(--amber); }
+  .nav-pill {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--amber);
+    border: 1px solid var(--amber);
+    padding: 5px 12px;
+    border-radius: 100px;
+    text-transform: uppercase;
+    animation: pulse-border 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(232,160,32,0.3); }
+    50% { box-shadow: 0 0 0 6px rgba(232,160,32,0); }
+  }
+  .nav-cta {
+    font-size: 0.82rem;
+    font-weight: 500;
+    background: var(--amber);
+    color: var(--bg);
+    padding: 9px 22px;
+    border-radius: 100px;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: none;
+  }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,160,32,0.35); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* BG CIRCLES */
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,160,32,0.08) 0%, transparent 70%);
+    top: -100px; right: -200px;
+    pointer-events: none;
+    animation: float-orb 8s ease-in-out infinite;
+  }
+  @keyframes float-orb {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(40px) scale(1.05); }
+  }
+
+  .hero-location {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s ease forwards;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .location-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green);
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+  .hero-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.35s ease forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--amber);
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 480px;
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 52px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.5s ease forwards;
+  }
+  .hero-sub strong { color: var(--cream); font-weight: 500; }
+
+  .hero-actions {
+    display: flex; align-items: center; gap: 20px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.65s ease forwards;
+  }
+  .btn-primary {
+    font-size: 0.9rem; font-weight: 500;
+    background: var(--amber); color: var(--bg);
+    padding: 14px 32px; border-radius: 100px;
+    text-decoration: none; cursor: none;
+    transition: all 0.25s;
+    display: inline-flex; align-items: center; gap: 8px;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(232,160,32,0.4); }
+  .btn-ghost {
+    font-size: 0.85rem; color: var(--muted);
+    text-decoration: none; cursor: none;
+    display: flex; align-items: center; gap: 6px;
+    transition: color 0.2s;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+  .btn-ghost:hover { color: var(--cream); }
+
+  .hero-scroll-hint {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 0.7rem;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.1em;
+    animation: fadeIn 1s 1.2s ease forwards; opacity: 0;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--amber), transparent);
+    animation: scroll-drop 2s ease-in-out infinite;
+  }
+  @keyframes scroll-drop {
+    0% { transform: scaleY(0); transform-origin: top; opacity: 1; }
+    50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    100% { transform: scaleY(1); transform-origin: bottom; opacity: 0; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* MARQUEE */
+  .marquee-section {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+    overflow: hidden;
+    background: rgba(232,160,32,0.04);
+  }
+  .marquee-track {
+    display: flex; gap: 0;
+    animation: marquee 22s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.12em;
+    color: var(--amber); text-transform: uppercase;
+    padding: 0 32px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .marquee-item::after {
+    content: '●'; font-size: 0.4rem; opacity: 0.5;
+  }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* FEATURES GRID */
+  .section { padding: 100px 48px; }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.2em;
+    color: var(--amber); text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::before { content: '//'; opacity: 0.5; }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    max-width: 500px;
+    margin-bottom: 72px;
+  }
+  .section-title em { font-style: italic; font-weight: 300; color: var(--amber); }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    border: 1px solid var(--border);
+    background: var(--border);
+  }
+  .feature-card {
+    background: var(--card-bg);
+    padding: 48px 44px;
+    position: relative; overflow: hidden;
+    transition: background 0.3s;
+  }
+  .feature-card:hover { background: #1e1a14; }
+  .feature-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 0% 0%, rgba(232,160,32,0.06), transparent 60%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; color: var(--muted);
+    letter-spacing: 0.15em; margin-bottom: 24px;
+  }
+  .feature-icon {
+    font-size: 2rem; margin-bottom: 20px;
+    display: block;
+  }
+  .feature-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem; font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+    line-height: 1.2;
+  }
+  .feature-desc {
+    font-size: 0.88rem; color: var(--muted);
+    line-height: 1.75; font-weight: 300;
+  }
+  .feature-tag {
+    display: inline-flex; margin-top: 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.1em;
+    color: var(--green); text-transform: uppercase;
+    border: 1px solid rgba(61,220,132,0.25);
+    padding: 4px 10px; border-radius: 100px;
+  }
+
+  /* NUMBERS */
+  .numbers-section {
+    padding: 80px 48px;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--border);
+  }
+  .number-cell {
+    background: var(--bg);
+    padding: 48px 44px;
+    position: relative;
+  }
+  .number-val {
+    font-family: 'Fraunces', serif;
+    font-size: 4rem; font-weight: 900;
+    letter-spacing: -0.04em; color: var(--amber);
+    line-height: 1; margin-bottom: 10px;
+  }
+  .number-label {
+    font-size: 0.82rem; color: var(--muted);
+    font-weight: 300; letter-spacing: 0.02em;
+  }
+
+  /* WAITLIST */
+  .waitlist-section {
+    padding: 120px 48px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+  }
+  .waitlist-left .big-text {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 900; letter-spacing: -0.04em;
+    line-height: 1; margin-bottom: 24px;
+  }
+  .waitlist-left .big-text em {
+    font-style: italic; font-weight: 300; color: var(--amber);
+    display: block;
+  }
+  .waitlist-left p {
+    font-size: 0.9rem; color: var(--muted);
+    line-height: 1.75; max-width: 380px; font-weight: 300;
+  }
+
+  .waitlist-right {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 52px 48px;
+    position: relative; overflow: hidden;
+  }
+  .waitlist-right::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,160,32,0.12), transparent 70%);
+    pointer-events: none;
+  }
+  .waitlist-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--green);
+    background: rgba(61,220,132,0.1);
+    border: 1px solid rgba(61,220,132,0.25);
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 100px; margin-bottom: 28px;
+  }
+  .waitlist-badge span {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--green); animation: blink 1.4s infinite;
+  }
+  .waitlist-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.8rem; font-weight: 700;
+    letter-spacing: -0.02em; margin-bottom: 8px;
+  }
+  .waitlist-sub {
+    font-size: 0.82rem; color: var(--muted);
+    margin-bottom: 32px; font-weight: 300;
+  }
+
+  .form-row { margin-bottom: 16px; }
+  .form-row label {
+    display: block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .form-row input, .form-row select {
+    width: 100%; padding: 13px 16px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px; color: var(--cream);
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+    outline: none; transition: border-color 0.2s;
+    cursor: none;
+    -webkit-appearance: none;
+  }
+  .form-row input::placeholder { color: var(--muted); }
+  .form-row input:focus, .form-row select:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(232,160,32,0.1);
+  }
+  .form-row select option { background: #1a1612; }
+
+  .btn-submit {
+    width: 100%; padding: 15px;
+    background: var(--amber); color: var(--bg);
+    border: none; border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 600;
+    letter-spacing: 0.03em; cursor: none;
+    transition: all 0.25s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 24px;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(232,160,32,0.35); }
+  .btn-submit:active { transform: translateY(0); }
+
+  .form-note {
+    font-size: 0.72rem; color: var(--muted);
+    text-align: center; margin-top: 14px;
+    font-weight: 300;
+  }
+
+  /* SUCCESS */
+  .success-state {
+    display: none;
+    text-align: center; padding: 24px 0;
+  }
+  .success-icon {
+    font-size: 3rem; margin-bottom: 16px;
+    animation: pop 0.5s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  .success-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .success-sub { font-size: 0.85rem; color: var(--muted); }
+  .counter-box {
+    background: rgba(61,220,132,0.08);
+    border: 1px solid rgba(61,220,132,0.2);
+    border-radius: 4px; padding: 14px;
+    margin-top: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; color: var(--green);
+    letter-spacing: 0.08em;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem; font-weight: 900;
+  }
+  .footer-logo span { color: var(--amber); }
+  .footer-loc {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.1em;
+    color: var(--muted); text-transform: uppercase;
+  }
+  .footer-tags {
+    display: flex; gap: 10px;
+  }
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase;
+    border: 1px solid var(--border); color: var(--muted);
+    padding: 5px 10px; border-radius: 100px;
+  }
+
+  /* SCROLL REVEALS */
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 768px) {
+    nav { padding: 18px 24px; }
+    .nav-pill { display: none; }
+    .hero { padding: 100px 24px 60px; }
+    .section { padding: 70px 24px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .numbers-section { grid-template-columns: 1fr; padding: 0; }
+    .number-cell { padding: 32px 24px; }
+    .waitlist-section { grid-template-columns: 1fr; gap: 48px; padding: 80px 24px; }
+    footer { flex-direction: column; gap: 20px; align-items: flex-start; padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Fake<span>Office</span></div>
+  <div class="nav-pill">📍 Bhiwandi, Maharashtra</div>
+  <a href="#waitlist" class="nav-cta">Join Waitlist →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-location">
+    <div class="location-dot"></div>
+    Opening in Bhiwandi, Maharashtra
+  </div>
+  <h1 class="hero-title">
+    A Real Office.<br>For a <em>Fake</em><br>Workday.
+  </h1>
+  <p class="hero-sub">
+    Remote work is great — until it isn't. <strong>FakeOffice</strong> is a drop-in coworking space designed for people who just need to <strong>get out of the house</strong> for a day, without any long-term commitment.
+  </p>
+  <div class="hero-actions">
+    <a href="#waitlist" class="btn-primary">
+      Claim Your Spot
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#features" class="btn-ghost">
+      See what's inside ↓
+    </a>
+  </div>
+  <div class="hero-scroll-hint">
+    <div class="scroll-line"></div>
+    SCROLL
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item">Fast WiFi</div>
+    <div class="marquee-item">Hot Coffee</div>
+    <div class="marquee-item">No Membership Required</div>
+    <div class="marquee-item">Day Passes Available</div>
+    <div class="marquee-item">Evening Tech Talks</div>
+    <div class="marquee-item">Real Desks. Real People.</div>
+    <div class="marquee-item">Bhiwandi's First Drop-In</div>
+    <div class="marquee-item">Builder Community</div>
+    <div class="marquee-item">Fast WiFi</div>
+    <div class="marquee-item">Hot Coffee</div>
+    <div class="marquee-item">No Membership Required</div>
+    <div class="marquee-item">Day Passes Available</div>
+    <div class="marquee-item">Evening Tech Talks</div>
+    <div class="marquee-item">Real Desks. Real People.</div>
+    <div class="marquee-item">Bhiwandi's First Drop-In</div>
+    <div class="marquee-item">Builder Community</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <p class="section-label reveal">What We Offer</p>
+  <h2 class="section-title reveal">Built for people who <em>actually build</em> things.</h2>
+
+  <div class="features-grid reveal">
+    <div class="feature-card">
+      <div class="feature-num">01 —</div>
+      <span class="feature-icon">🏢</span>
+      <h3 class="feature-title">Show up. Work. Leave.</h3>
+      <p class="feature-desc">Book a spot for a day — no subscriptions, no long-term contracts. Just a clean desk, blazing fast wifi, and a hot cup of coffee. Work like a professional, leave like a free person.</p>
+      <span class="feature-tag">Day Passes</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">02 —</div>
+      <span class="feature-icon">🤝</span>
+      <h3 class="feature-title">Collaborate with strangers.</h3>
+      <p class="feature-desc">Every day is a new mix of engineers, designers, writers, and founders. Share ideas, get unstuck, make connections that actually lead somewhere. Your next co-founder might sit right next to you.</p>
+      <span class="feature-tag">Community</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">03 —</div>
+      <span class="feature-icon">🧠</span>
+      <h3 class="feature-title">Built for tech enthusiasts.</h3>
+      <p class="feature-desc">Curated for people who think deeply and build things. Optional evening sessions for demos, talks, and side-project pitches — because the best ideas start in the off-hours.</p>
+      <span class="feature-tag">Evening Events</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">04 —</div>
+      <span class="feature-icon">🏠</span>
+      <h3 class="feature-title">Escape the home trap.</h3>
+      <p class="feature-desc">WFH blurs work and rest. FakeOffice is your "third place" — that's neither home nor a traditional office. It's the mental separation your brain has been craving since 2020.</p>
+      <span class="feature-tag">Work-Life Balance</span>
+    </div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<div class="numbers-section">
+  <div class="number-cell reveal">
+    <div class="number-val">₹199</div>
+    <div class="number-label">Day pass starting price (estimated)</div>
+  </div>
+  <div class="number-cell reveal">
+    <div class="number-val">0</div>
+    <div class="number-label">Long-term commitments required</div>
+  </div>
+  <div class="number-cell reveal">
+    <div class="number-val">1st</div>
+    <div class="number-label">Drop-in coworking space in Bhiwandi</div>
+  </div>
+</div>
+
+<!-- WAITLIST -->
+<section class="waitlist-section" id="waitlist">
+  <div class="waitlist-left reveal">
+    <p class="section-label">Early Access</p>
+    <div class="big-text">
+      Be first.<br>
+      <em>Not a subscriber.</em>
+    </div>
+    <p>FakeOffice is opening in Bhiwandi soon. Join the waitlist and get early access, founding member pricing, and the chance to shape what this space becomes. No spam — just the important stuff.</p>
+  </div>
+
+  <div class="waitlist-right reveal" id="waitlist-form-box">
+    <div id="form-view">
+      <div class="waitlist-badge"><span></span> Spots are limited</div>
+      <h3 class="waitlist-title">Join the Waitlist</h3>
+      <p class="waitlist-sub">Tell us a bit about yourself — takes 30 seconds.</p>
+
+      <div class="form-row">
+        <label>Full Name</label>
+        <input type="text" id="nameInput" placeholder="e.g. Rahul Sharma" />
+      </div>
+      <div class="form-row">
+        <label>Email Address</label>
+        <input type="email" id="emailInput" placeholder="you@example.com" />
+      </div>
+      <div class="form-row">
+        <label>What do you do?</label>
+        <select id="roleInput">
+          <option value="" disabled selected>Select your role</option>
+          <option>Developer / Engineer</option>
+          <option>Designer</option>
+          <option>Founder / Entrepreneur</option>
+          <option>Freelancer</option>
+          <option>Student</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>How often would you visit?</label>
+        <select id="freqInput">
+          <option value="" disabled selected>Select frequency</option>
+          <option>Daily</option>
+          <option>2-3 times a week</option>
+          <option>Once a week</option>
+          <option>Occasionally</option>
+        </select>
+      </div>
+
+      <button class="btn-submit" onclick="submitWaitlist()">
+        Reserve My Spot
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <p class="form-note">🔒 We respect your privacy. No spam, ever.</p>
+    </div>
+
+    <div class="success-state" id="success-view">
+      <div class="success-icon">🎉</div>
+      <h3 class="success-title">You're on the list!</h3>
+      <p class="success-sub">Welcome to the founding community of FakeOffice Bhiwandi. We'll reach out as soon as we're ready to open doors.</p>
+      <div class="counter-box" id="counterBox">You are member #<span id="memberNum">—</span> on the waitlist</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Fake<span>Office</span></div>
+    <div class="footer-loc" style="margin-top: 6px;">Bhiwandi, Maharashtra, India</div>
+  </div>
+  <div class="footer-tags">
+    <span class="tag">Coworking</span>
+    <span class="tag">Community</span>
+    <span class="tag">Remote Work</span>
+    <span class="tag">Tech Culture</span>
+  </div>
+  <div style="font-family: 'Space Mono', monospace; font-size: 0.6rem; color: var(--muted); letter-spacing: 0.08em;">
+    CONCEPT STAGE · 2025
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    cursor.style.left = (mx - 5) + 'px';
+    cursor.style.top = (my - 5) + 'px';
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = (rx - 18) + 'px';
+    ring.style.top = (ry - 18) + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  document.querySelectorAll('a, button, input, select').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(2.5)';
+      ring.style.transform = 'scale(1.4)';
+      ring.style.opacity = '0.3';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      ring.style.transform = 'scale(1)';
+      ring.style.opacity = '0.5';
+    });
+  });
+
+  // SCROLL REVEALS
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => obs.observe(r));
+
+  // WAITLIST SUBMIT
+  let count = Math.floor(Math.random() * 40) + 12;
+
+  function submitWaitlist() {
+    const name = document.getElementById('nameInput').value.trim();
+    const email = document.getElementById('emailInput').value.trim();
+    const role = document.getElementById('roleInput').value;
+    const freq = document.getElementById('freqInput').value;
+
+    if (!name) { shake('nameInput'); return; }
+    if (!email || !email.includes('@')) { shake('emailInput'); return; }
+    if (!role) { shake('roleInput'); return; }
+    if (!freq) { shake('freqInput'); return; }
+
+    count++;
+    document.getElementById('memberNum').textContent = count;
+    document.getElementById('form-view').style.display = 'none';
+    const sv = document.getElementById('success-view');
+    sv.style.display = 'block';
+
+    // confetti burst
+    confettiBurst();
+  }
+
+  function shake(id) {
+    const el = document.getElementById(id);
+    el.style.borderColor = '#c94f2a';
+    el.style.animation = 'shake 0.4s ease';
+    setTimeout(() => {
+      el.style.borderColor = '';
+      el.style.animation = '';
+    }, 600);
+  }
+
+  // tiny confetti
+  function confettiBurst() {
+    const colors = ['#e8a020', '#3ddc84', '#c94f2a', '#f5f0e8'];
+    for (let i = 0; i < 40; i++) {
+      const el = document.createElement('div');
+      el.style.cssText = `
+        position:fixed; pointer-events:none; z-index:9000;
+        width:${Math.random()*8+4}px; height:${Math.random()*8+4}px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        border-radius:${Math.random()>0.5?'50%':'2px'};
+        left:${Math.random()*100}vw; top:50vh;
+        transform: rotate(${Math.random()*360}deg);
+      `;
+      document.body.appendChild(el);
+      const tx = (Math.random() - 0.5) * 200;
+      const ty = -(Math.random() * 200 + 50);
+      el.animate([
+        { transform: `translate(0,0) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${tx}px,${ty}px) rotate(${Math.random()*720}deg)`, opacity: 0 }
+      ], { duration: 1200 + Math.random()*600, easing: 'ease-out', fill: 'forwards' });
+      setTimeout(() => el.remove(), 1800);
+    }
+  }
+</script>
+<style>
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+</style>
+</body>
+</html>
